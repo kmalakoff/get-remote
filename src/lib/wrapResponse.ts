@@ -1,8 +1,8 @@
-import progressStream from 'progress-stream';
 import { PassThrough } from '../compat.ts';
 import type { default as Response } from '../Response/index.ts';
 import sourceStats from '../sourceStats/index.ts';
 import type { OptionsInternal, ReadStream } from '../types.ts';
+import progressStream from './progress-stream.ts';
 import pump from './pump.ts';
 
 export type Callback = (error?: Error | null, res?: ReadStream) => void;

@@ -2,6 +2,12 @@
 
 All notable changes to get-remote are documented here.
 
+## [2.7.18] - 2026-12-29
+
+### Fixed
+
+- On Node 0.8, a process that loads get-remote now exits; a progress timer kept it alive.
+
 ## [2.7.17] - 2026-12-29
 
 ### Fixed

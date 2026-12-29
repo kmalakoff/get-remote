@@ -2,10 +2,11 @@ import assert from 'assert';
 import { execFile } from 'child_process';
 import fs from 'fs';
 import get from 'get-remote';
-import * as http from 'http';
 import os from 'os';
 import path from 'path';
 import url from 'url';
+
+import { startServer, type TestServer } from '../lib/server.ts';
 
 // `node -e` defines require and __filename as globals, which a dual build must not mistake for its own CJS module scope
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
@@ -48,26 +49,20 @@ function evalScript(script: string, cwd: string, callback: (err?: Error) => void
 
 const BODY = "m.default(process.env.PB_URL).stream(function (err, stream) { if (err) throw err; var text = ''; stream.on('data', function (chunk) { text += chunk; }); stream.on('end', function () { console.log(text); }); });";
 
-// node 0.x streams through a blocking child process, so a server in this same process can never answer
-(major === 0 ? describe.skip : describe)('node -e', () => {
-  let server: http.Server;
+describe('node -e', () => {
+  let server: TestServer;
 
   before((done) => {
-    server = http.createServer((req, res) => {
-      if (req.url === '/redirect') {
-        res.writeHead(302, { Location: `http://127.0.0.1:${(server.address() as { port: number }).port}/hello.txt` });
-        return res.end();
-      }
-      res.end('hello');
-    });
-    server.listen(0, '127.0.0.1', () => {
-      served = `http://127.0.0.1:${(server.address() as { port: number }).port}/redirect`;
+    startServer({ '/redirect': { redirect: '/hello.txt' }, '*': { body: 'hello' } }, (err, started) => {
+      if (err || !started) return done(err || new Error('no server'));
+      server = started;
+      served = server.url('/redirect');
       done();
     });
   });
 
   after((done) => {
-    server.close(() => done());
+    server.stop(done);
   });
 
   it('cjs build by name', (done) => {
