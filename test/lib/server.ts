@@ -14,9 +14,8 @@ export interface Reply {
   headers?: Record<string, string>;
   body?: string;
   bodyBase64?: string;
-  // send this many bytes of the body, which the headers promise in full, then drop the socket (after cutDelay ms when given)
+  // send this many bytes of the body, which the headers promise in full, then drop the socket
   cutAfter?: number;
-  cutDelay?: number;
   redirect?: string;
   hangHead?: boolean;
   uniqueEtag?: boolean;

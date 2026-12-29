@@ -2,6 +2,12 @@
 
 All notable changes to get-remote are documented here.
 
+## [2.7.19] - 2026-12-29
+
+### Fixed
+
+- file() no longer hangs when the connection drops right after the response starts.
+
 ## [2.7.18] - 2026-12-29
 
 ### Fixed

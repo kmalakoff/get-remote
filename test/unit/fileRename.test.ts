@@ -19,7 +19,7 @@ describe('file temporary name then rename', () => {
   let port: number;
 
   before((done) => {
-    startServer({ '/full': { headers: { 'Content-Length': String(BODY.length) }, body: BODY }, '*': { cutAfter: 100, cutDelay: 50, body: BODY } }, (err, started) => {
+    startServer({ '/full': { headers: { 'Content-Length': String(BODY.length) }, body: BODY }, '*': { cutAfter: 100, body: BODY } }, (err, started) => {
       if (err || !started) return done(err || new Error('no server'));
       server = started;
       port = started.port;

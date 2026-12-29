@@ -11,6 +11,8 @@ import type Response from './index.ts';
 
 export type Callback = (error?: Error | null, fullPath?: string) => void;
 
+const ABORTED_ERROR = 'Response aborted before the download completed';
+
 function worker(this: Response, dest: string, options: Options, callback: Callback) {
   options = { ...this.options, ...options };
   return this.stream(options as import('../types.ts').StreamOptions, (err, res) => {
@@ -22,8 +24,22 @@ function worker(this: Response, dest: string, options: Options, callback: Callba
     const tempPath = tempSuffix(fullPath);
 
     const responseStream = res; // capture narrowed value before entering closures
+    const streamState = responseStream as unknown as { aborted?: boolean; complete?: boolean; destroyed?: boolean };
+    // Track a cut-off while mkdirp is in flight so a fast drop before pump attaches does not hang.
+    let aborted = Boolean(streamState.aborted || (streamState.destroyed && !streamState.complete));
+    const onEarlyAbort = () => {
+      if (!streamState.complete) aborted = true;
+    };
+    responseStream.on('aborted', onEarlyAbort);
+    responseStream.on('close', onEarlyAbort);
+    responseStream.on('error', onEarlyAbort);
+
     mkdirp(path.dirname(tempPath), (err) => {
+      responseStream.removeListener('aborted', onEarlyAbort);
+      responseStream.removeListener('close', onEarlyAbort);
+      responseStream.removeListener('error', onEarlyAbort);
       if (err) return callback(err);
+      if (aborted) return callback(new Error(ABORTED_ERROR));
 
       // write to temp file. pump's callback reports a cut-off response (the file stream can emit 'close' before that error).
       // Older Node reports a cut-off only through the response's 'aborted' event, so that counts too (first outcome wins).
@@ -44,10 +60,10 @@ function worker(this: Response, dest: string, options: Options, callback: Callba
         });
       };
       responseStream.on('aborted', () => {
-        if (finished || (responseStream as unknown as { complete?: boolean }).complete) return; // complete: the whole body arrived before the socket closed
+        if (finished || streamState.complete) return; // complete: the whole body arrived before the socket closed
         const ws = writeStream as fs.WriteStream & { destroy?: () => void };
         ws.destroy ? ws.destroy() : ws.end();
-        finish(new Error('Response aborted before the download completed'));
+        finish(new Error(ABORTED_ERROR));
       });
       pump(responseStream, writeStream, finish);
     });

@@ -39,10 +39,7 @@ var server = http.createServer(function (req, res) {
     headers['Content-Length'] = body.length;
     res.writeHead(reply.status || 200, headers);
     return res.write(body.slice(0, reply.cutAfter), function () {
-      if (reply.cutDelay === undefined) return req.socket.destroy();
-      setTimeout(function () {
-        req.socket.destroy();
-      }, reply.cutDelay);
+      req.socket.destroy();
     });
   }
   res.writeHead(reply.status || (reply.redirect ? 302 : 200), headers);
