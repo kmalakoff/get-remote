@@ -9,8 +9,8 @@ import path from 'path';
 import suffix from 'temp-suffix';
 import url from 'url';
 import { tmpdir } from '../compat.ts';
-import type { Callback } from '../lib/wrapResponse.ts';
-import wrapResponse from '../lib/wrapResponse.ts';
+import type { Callback } from '../lib/wrap-response.ts';
+import wrapResponse from '../lib/wrap-response.ts';
 
 const URL_REGEX = /^(([^:/?#]+):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/;
 
@@ -23,7 +23,7 @@ const __dirname = path.dirname(typeof __filename !== 'undefined' && __filename !
 const major = +process.versions.node.split('.')[0];
 const noHTTPS = major === 0;
 
-const responsePath = path.join(__dirname, '..', '..', 'cjs', 'Response', 'index.js');
+const responsePath = path.join(__dirname, '..', '..', 'cjs', 'response', 'index.js');
 let Response: typeof import('./index.ts').default | null = null;
 
 import type { OptionsInternal, ReadStream, StreamCallback, StreamOptions } from '../types.ts';
@@ -71,6 +71,7 @@ function worker(this: ResponseClass, options: StreamOptions, callback: StreamCal
   const parsed = URL_REGEX.exec(this.endpoint);
   if (!parsed) return callback(new Error('Invalid URL'));
   const protocol = parsed[1];
+  const at = /^([^@]*)@/.exec(parsed[4] || '');
   const authority = (parsed[4] || '').replace(/^[^@]*@/, '');
   const portMatch = /^(.*?)(?::(\d*))?$/.exec(authority) as RegExpExecArray;
   const host = portMatch[1].replace(/^\[(.*)\]$/, '$1'); // bracketed IPv6 literal
@@ -79,6 +80,7 @@ function worker(this: ResponseClass, options: StreamOptions, callback: StreamCal
   const secure = protocol === 'https:';
   const port = portMatch[2] ? +portMatch[2] : secure ? 443 : 80;
   const requestOptions: http.RequestOptions = { host, path: urlPath, port, method: options.method || 'GET' };
+  if (at) requestOptions.auth = decodeURIComponent(at[1]);
   const req = secure ? https.request(requestOptions) : http.request(requestOptions);
   const end: Callback = (err?: Error | null, res?: ReadStream) => callback(err, res);
   req.on('response', (res: http.IncomingMessage) => {

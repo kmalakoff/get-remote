@@ -5,7 +5,7 @@ import path from 'path';
 import { renameInto } from 'staged-cache';
 import tempSuffix from 'temp-suffix';
 import pump from '../lib/pump.ts';
-import getBasename from '../sourceStats/basename.ts';
+import getBasename from '../source-stats/basename.ts';
 import type { FileCallback, Options } from '../types.ts';
 import type Response from './index.ts';
 
@@ -61,8 +61,7 @@ function worker(this: Response, dest: string, options: Options, callback: Callba
       };
       responseStream.on('aborted', () => {
         if (finished || streamState.complete) return; // complete: the whole body arrived before the socket closed
-        const ws = writeStream as fs.WriteStream & { destroy?: () => void };
-        ws.destroy ? ws.destroy() : ws.end();
+        writeStream.destroy();
         finish(new Error(ABORTED_ERROR));
       });
       pump(responseStream, writeStream, finish);

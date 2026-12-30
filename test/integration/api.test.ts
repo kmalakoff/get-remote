@@ -8,8 +8,8 @@ import path from 'path';
 import Pinkie from 'pinkie-promise';
 
 import { DATA_DIR, TARGET, TMP_DIR } from '../lib/constants.ts';
-import streamToBuffer from '../lib/streamToBuffer.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import streamToBuffer from '../lib/stream-to-buffer.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 // Network access: this suite uses the live GitHub fixture endpoint.
 const URL = 'https://raw.githubusercontent.com/kmalakoff/get-remote/master';

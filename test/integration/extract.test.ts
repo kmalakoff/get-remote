@@ -6,7 +6,7 @@ import oo from 'on-one';
 import Pinkie from 'pinkie-promise';
 
 import { TARGET, TMP_DIR } from '../lib/constants.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 // Network access: this suite downloads live archive fixtures from GitHub.
 const URL = 'https://raw.githubusercontent.com/kmalakoff/get-remote/master';

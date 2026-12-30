@@ -1,6 +1,6 @@
 import { PassThrough } from '../compat.ts';
-import type { default as Response } from '../Response/index.ts';
-import sourceStats from '../sourceStats/index.ts';
+import type { default as Response } from '../response/index.ts';
+import sourceStats from '../source-stats/index.ts';
 import type { OptionsInternal, ReadStream } from '../types.ts';
 import progressStream from './progress-stream.ts';
 import pump from './pump.ts';

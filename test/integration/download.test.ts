@@ -7,8 +7,8 @@ import mkdirp from 'mkdirp-classic';
 import Pinkie from 'pinkie-promise';
 
 import { TARGET, TMP_DIR } from '../lib/constants.ts';
-import streamToBuffer from '../lib/streamToBuffer.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import streamToBuffer from '../lib/stream-to-buffer.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 // Network access: this suite downloads live fixtures from GitHub and Node.js.
 const URL = 'https://raw.githubusercontent.com/kmalakoff/get-remote/master';

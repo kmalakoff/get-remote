@@ -39,7 +39,7 @@
   "dependencies": {
     "content-disposition": "1.0.0",
     "fs-remove-compat": "^1.0.0",
-    "get-file-compat": "^2.0.0",
+    "get-file-compat": "^2.4.11",
     "mkdirp-classic": "0.5.3",
     "on-one": "^1.0.10",
     "os-shim": "^0.1.3",

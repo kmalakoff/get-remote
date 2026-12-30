@@ -1,7 +1,7 @@
 import type fastExtractT from 'fast-extract';
 import type { Source } from 'fast-extract';
 import extname from '../lib/extname.ts';
-import optionalRequire from '../lib/optionalRequire.ts';
+import optionalRequire from '../lib/optional-require.ts';
 
 const fastExtract = optionalRequire('fast-extract');
 
